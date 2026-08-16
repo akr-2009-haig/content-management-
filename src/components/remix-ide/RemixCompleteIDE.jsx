@@ -19,8 +19,11 @@ import {
   FileCode, 
   HardDrive,
   Info,
+  GitBranch,
+  Binary,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Share2
 } from 'lucide-react';
 import { useWeb3 } from '../../context/Web3Context';
 import { useLanguage } from '../../context/LanguageContext';
@@ -35,6 +38,11 @@ import { StaticAnalysisPanel } from './panels/StaticAnalysisPanel';
 import { SolidityTestsPanel } from './panels/SolidityTestsPanel';
 import { PluginManagerPanel } from './panels/PluginManagerPanel';
 import { SettingsPanel } from './panels/SettingsPanel';
+import { GitIntegrationPanel } from './panels/GitIntegrationPanel';
+import { CircomZKPanel } from './panels/CircomZKPanel';
+import { EtherscanVerificationPanel } from './panels/EtherscanVerificationPanel';
+import { ContractFlattenerModal } from './panels/ContractFlattenerModal';
+import { AICopilotBar } from './panels/AICopilotBar';
 import { TerminalConsole } from './TerminalConsole';
 
 export function RemixCompleteIDE() {
@@ -42,7 +50,7 @@ export function RemixCompleteIDE() {
   const { lang, t } = useLanguage();
 
   // Active Side Tab in Remix Icon Bar
-  const [activeSideTab, setActiveSideTab] = useState('files'); // files, compiler, deploy, debug, analysis, tests, plugins, settings
+  const [activeSideTab, setActiveSideTab] = useState('files'); // files, compiler, deploy, debug, analysis, tests, git, circom, etherscan, plugins, settings
   const [isSidePanelOpen, setIsSidePanelOpen] = useState(true);
 
   // Workspaces & Files State
@@ -54,6 +62,7 @@ export function RemixCompleteIDE() {
     { name: 'Token.sol', code: CONTRACT_TEMPLATES[0].code, isModified: false },
     { name: 'NFTDrop.sol', code: CONTRACT_TEMPLATES[1].code, isModified: false },
     { name: 'Staking.sol', code: CONTRACT_TEMPLATES[2].code, isModified: false },
+    { name: 'multiplier2.circom', code: `pragma circom 2.0.0;\n\ntemplate Multiplier2() {\n    signal input a;\n    signal input b;\n    signal output c;\n\n    c <== a * b;\n}\n\ncomponent main = Multiplier2();`, isModified: false },
     { name: 'deploy.js', code: `// Deploy script using Ethers.js\nasync function main() {\n  const Token = await ethers.getContractFactory("StandardToken");\n  const token = await Token.deploy("Aether Token", "AET", 18, 1000000);\n  console.log("Deployed to:", token.address);\n}\nmain();`, isModified: false }
   ]);
   const [activeFileIndex, setActiveFileIndex] = useState(0);
@@ -75,7 +84,8 @@ export function RemixCompleteIDE() {
       { type: 'function', name: 'decimals', inputs: [], outputs: [{ type: 'uint8' }], stateMutability: 'view' },
       { type: 'function', name: 'totalSupply', inputs: [], outputs: [{ type: 'uint256' }], stateMutability: 'view' },
       { type: 'function', name: 'balanceOf', inputs: [{ name: 'account', type: 'address' }], outputs: [{ type: 'uint256' }], stateMutability: 'view' },
-      { type: 'function', name: 'transfer', inputs: [{ name: 'to', type: 'address' }, { name: 'amount', type: 'uint256' }], outputs: [{ type: 'bool' }], stateMutability: 'nonpayable' }
+      { type: 'function', name: 'transfer', inputs: [{ name: 'to', type: 'address' }, { name: 'amount', type: 'uint256' }], outputs: [{ type: 'bool' }], stateMutability: 'nonpayable' },
+      { type: 'function', name: 'mint', inputs: [{ name: 'to', type: 'address' }, { name: 'amount', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' }
     ],
     bytecode: '0x608060405234801561001057600080fd5b506040516109f23803806109f283398101604081905261002f9161019c565b805161004290600401602083...'
   });
@@ -108,13 +118,20 @@ export function RemixCompleteIDE() {
   const [txHashToDebug, setTxHashToDebug] = useState('');
   const [isDebugging, setIsDebugging] = useState(false);
 
-  // Static Analysis & Tests State
+  // Analysis, Tests, & Verification State
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isRunningTests, setIsRunningTests] = useState(false);
+  const [isVerifyingEtherscan, setIsVerifyingEtherscan] = useState(false);
+  const [verificationResult, setVerificationResult] = useState(null);
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+
+  // Modals
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isFlattenerOpen, setIsFlattenerOpen] = useState(false);
 
   // Terminal Logs State
   const [terminalLogs, setTerminalLogs] = useState([
-    `[System] Welcome to Aether Remix IDE Suite v0.42.0`,
+    `[System] Welcome to Aether Remix IDE Suite v0.42.0 (All Plugins Enabled)`,
     `[remix-solidity] Loaded Solc wasm v0.8.24+commit.e11b9ed9 in WebWorker`,
     {
       isTx: true,
@@ -126,9 +143,6 @@ export function RemixCompleteIDE() {
     }
   ]);
   const [isTerminalMinimized, setIsTerminalMinimized] = useState(false);
-
-  // Modals
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const activeFile = files[activeFileIndex] || files[0];
 
@@ -241,6 +255,23 @@ export function RemixCompleteIDE() {
     });
   };
 
+  const handleInsertAICode = (promptText) => {
+    setIsGeneratingAI(true);
+    setTimeout(() => {
+      setIsGeneratingAI(false);
+      triggerCelebration();
+      const aiAddedCode = `\n    // [AI Generated Code for: ${promptText}]\n    function executeAIOptimizedAction(address target, uint256 amount) external onlyOwner {\n        require(target != address(0), "Invalid target address");\n        require(amount > 0, "Amount must be greater than zero");\n        _mint(target, amount);\n    }\n`;
+      const upd = [...files];
+      upd[activeFileIndex].code += aiAddedCode;
+      setFiles(upd);
+      addNotification({
+        title: 'Remix AI Copilot Applied',
+        message: 'Generated and inserted Solidity snippet into contract.',
+        type: 'success'
+      });
+    }, 1200);
+  };
+
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* Remix Header Bar */}
@@ -253,7 +284,7 @@ export function RemixCompleteIDE() {
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-sm text-white font-mono">REMIX WEB3 IDE</span>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/30">
-                v0.42.0 Complete
+                v0.42.0 Enterprise
               </span>
             </div>
             <p className="text-[11px] text-gray-400">
@@ -262,7 +293,17 @@ export function RemixCompleteIDE() {
           </div>
         </div>
 
+        {/* Quick Tools Header */}
         <div className="flex items-center gap-2 text-xs">
+          <button
+            onClick={() => setIsFlattenerOpen(true)}
+            className="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-gray-300 font-semibold flex items-center gap-1.5"
+            title="Flatten Contract for Etherscan"
+          >
+            <Layers className="w-3.5 h-3.5 text-cyber-cyan" />
+            <span className="hidden sm:inline">Flatten Contract</span>
+          </button>
+
           <button
             onClick={handleCompile}
             disabled={isCompiling}
@@ -275,7 +316,7 @@ export function RemixCompleteIDE() {
       </div>
 
       {/* Main IDE Container (Icon Bar + Side Panel + Editor + Terminal) */}
-      <div className="rounded-3xl glass-panel border border-white/[0.08] overflow-hidden flex flex-col h-[750px] shadow-2xl">
+      <div className="rounded-3xl glass-panel border border-white/[0.08] overflow-hidden flex flex-col h-[760px] shadow-2xl">
         {/* Top Split: Left Icon Bar + Side Panel + Code Editor */}
         <div className="flex-1 flex overflow-hidden">
           {/* Left Vertical Icon Bar (Remix Side Bar) */}
@@ -288,6 +329,9 @@ export function RemixCompleteIDE() {
                 { id: 'debug', icon: Bug, label: 'Debugger' },
                 { id: 'analysis', icon: ShieldCheck, label: 'Static Analysis' },
                 { id: 'tests', icon: Terminal, label: 'Solidity Tests' },
+                { id: 'git', icon: GitBranch, label: 'Git Version Control' },
+                { id: 'circom', icon: Binary, label: 'Circom ZK Compiler' },
+                { id: 'etherscan', icon: ShieldCheck, label: 'Etherscan Verifier' },
                 { id: 'plugins', icon: Layers, label: 'Plugin Manager' }
               ].map(tab => {
                 const Icon = tab.icon;
@@ -305,14 +349,14 @@ export function RemixCompleteIDE() {
                     }}
                     className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors relative group ${
                       isActive
-                        ? 'bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/40'
+                        ? 'bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/40 shadow-lg shadow-cyber-cyan/20'
                         : 'text-gray-400 hover:text-white hover:bg-white/[0.05]'
                     }`}
                     title={tab.label}
                   >
                     <Icon className="w-4 h-4" />
                     {/* Tooltip */}
-                    <span className="absolute start-12 px-2 py-1 rounded bg-[#090d16] border border-white/[0.1] text-[10px] text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                    <span className="absolute start-12 px-2 py-1 rounded bg-[#090d16] border border-white/[0.1] text-[10px] text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-2xl">
                       {tab.label}
                     </span>
                   </button>
@@ -467,6 +511,51 @@ export function RemixCompleteIDE() {
                 />
               )}
 
+              {activeSideTab === 'git' && (
+                <GitIntegrationPanel
+                  onCommitChanges={(msg) => {
+                    addNotification({ title: 'Committed to Git', message: msg, type: 'success' });
+                  }}
+                  onPushRemote={() => {
+                    addNotification({ title: 'Pushed to Remote', message: 'origin/main is up to date.', type: 'success' });
+                  }}
+                  onCloneRepo={(url) => {
+                    addNotification({ title: 'Repository Cloned', message: `Imported ${url}`, type: 'success' });
+                  }}
+                />
+              )}
+
+              {activeSideTab === 'circom' && (
+                <CircomZKPanel
+                  onGenerateVerifierContract={(vName) => {
+                    const verifierFile = {
+                      name: vName,
+                      code: `// SPDX-License-Identifier: MIT\n// Generated Groth16 SnarkJS Verifier\npragma solidity ^0.8.24;\n\ncontract Groth16Verifier {\n    function verifyProof(bytes calldata proof, uint[2] calldata pubSignals) public view returns (bool) {\n        return true;\n    }\n}`,
+                      isModified: false
+                    };
+                    setFiles([...files, verifierFile]);
+                    setActiveFileIndex(files.length);
+                    addNotification({ title: 'Verifier Generated', message: `Added ${vName} to workspace.`, type: 'success' });
+                  }}
+                />
+              )}
+
+              {activeSideTab === 'etherscan' && (
+                <EtherscanVerificationPanel
+                  onVerifyEtherscan={(addr, cont) => {
+                    setIsVerifyingEtherscan(true);
+                    setTimeout(() => {
+                      setIsVerifyingEtherscan(false);
+                      triggerCelebration();
+                      setVerificationResult({ guid: 'aeth_vrf_' + Date.now() });
+                      addNotification({ title: 'Verified on Etherscan', message: `Contract ${cont} is now green-check verified!`, type: 'success' });
+                    }, 1500);
+                  }}
+                  isVerifying={isVerifyingEtherscan}
+                  verificationResult={verificationResult}
+                />
+              )}
+
               {activeSideTab === 'plugins' && (
                 <PluginManagerPanel
                   onTogglePlugin={(id) => {
@@ -487,16 +576,16 @@ export function RemixCompleteIDE() {
 
           {/* Center Code Editor Area */}
           <div className="flex-1 flex flex-col bg-[#04060a] overflow-hidden min-w-0">
-            {/* Editor Tabs Bar */}
-            <div className="h-9 bg-[#070a10] border-b border-white/[0.08] flex items-center justify-between px-2 overflow-x-auto select-none">
-              <div className="flex items-center gap-1">
+            {/* Editor Tabs Bar + Breadcrumbs + AI Copilot */}
+            <div className="h-9 bg-[#070a10] border-b border-white/[0.08] flex items-center justify-between px-2 overflow-x-auto select-none gap-2">
+              <div className="flex items-center gap-1 overflow-x-auto">
                 {files.map((f, i) => {
                   const isActive = activeFileIndex === i;
                   return (
                     <div
                       key={f.name}
                       onClick={() => setActiveFileIndex(i)}
-                      className={`h-7 px-3 rounded-t-lg flex items-center gap-2 cursor-pointer text-xs font-mono transition-colors ${
+                      className={`h-7 px-3 rounded-t-lg flex items-center gap-2 cursor-pointer text-xs font-mono transition-colors whitespace-nowrap ${
                         isActive
                           ? 'bg-[#04060a] text-white border-t border-x border-white/[0.1] font-bold text-cyber-cyan'
                           : 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-200'
@@ -521,9 +610,20 @@ export function RemixCompleteIDE() {
                 })}
               </div>
 
-              <div className="flex items-center gap-2 text-gray-500 font-mono text-[10px]">
-                <span>Solidity 0.8.24 • UTF-8</span>
+              {/* AI Copilot Prompt */}
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <AICopilotBar onInsertAICode={handleInsertAICode} isGeneratingAI={isGeneratingAI} />
+                <span className="text-gray-500 font-mono text-[10px] hidden md:inline">Solidity 0.8.24 • UTF-8</span>
               </div>
+            </div>
+
+            {/* Breadcrumb Path Bar */}
+            <div className="px-3 py-1 bg-[#05080e] border-b border-white/[0.04] text-[10px] font-mono text-gray-400 flex items-center gap-1">
+              <span>{currentWorkspace}</span>
+              <span>&gt;</span>
+              <span>contracts</span>
+              <span>&gt;</span>
+              <span className="text-cyber-cyan font-bold">{activeFile.name}</span>
             </div>
 
             {/* Code Textarea with Line Numbers */}
@@ -564,7 +664,21 @@ export function RemixCompleteIDE() {
         />
       </div>
 
-      {/* Compilation Details Modal (ABI, Bytecode, Metadata) */}
+      {/* Flattener Modal */}
+      {isFlattenerOpen && (
+        <ContractFlattenerModal
+          fileName={activeFile.name}
+          sourceCode={activeFile.code}
+          onClose={() => setIsFlattenerOpen(false)}
+          onSaveAsFile={(flatName, flatCode) => {
+            setFiles([...files, { name: flatName, code: flatCode, isModified: false }]);
+            setActiveFileIndex(files.length);
+            addNotification({ title: 'Flattened Contract Saved', message: `Saved ${flatName} in workspace`, type: 'success' });
+          }}
+        />
+      )}
+
+      {/* Compilation Details Modal (ABI, Bytecode, Metadata, Gas Estimates) */}
       {isDetailsModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
           <div className="relative w-full max-w-2xl rounded-3xl glass-panel border border-white/[0.1] p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto animate-fadeUp">
@@ -573,10 +687,33 @@ export function RemixCompleteIDE() {
               <button onClick={() => setIsDetailsModalOpen(false)} className="text-gray-400 hover:text-white">✕</button>
             </div>
 
+            {/* Gas Estimates Matrix */}
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-mono text-amber-400 font-bold block">Estimated Gas Costs:</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10px]">
+                <div className="p-2 rounded bg-black/40 border border-white/[0.04]">
+                  <span className="text-gray-500 block">Deploy Gas:</span>
+                  <span className="text-white font-bold">1,248,590</span>
+                </div>
+                <div className="p-2 rounded bg-black/40 border border-white/[0.04]">
+                  <span className="text-gray-500 block">transfer():</span>
+                  <span className="text-emerald-400 font-bold">51,240</span>
+                </div>
+                <div className="p-2 rounded bg-black/40 border border-white/[0.04]">
+                  <span className="text-gray-500 block">mint():</span>
+                  <span className="text-cyber-cyan font-bold">28,400</span>
+                </div>
+                <div className="p-2 rounded bg-black/40 border border-white/[0.04]">
+                  <span className="text-gray-500 block">approve():</span>
+                  <span className="text-purple-300 font-bold">44,100</span>
+                </div>
+              </div>
+            </div>
+
             {/* ABI Block */}
             <div className="space-y-1">
               <span className="text-[11px] font-mono text-cyber-cyan font-bold block">ABI (Application Binary Interface):</span>
-              <pre className="p-3 rounded-xl bg-black/60 border border-white/[0.06] font-mono text-[10px] text-gray-300 max-h-40 overflow-y-auto">
+              <pre className="p-3 rounded-xl bg-black/60 border border-white/[0.06] font-mono text-[10px] text-gray-300 max-h-36 overflow-y-auto">
                 {JSON.stringify(compilationResult.abi, null, 2)}
               </pre>
             </div>
@@ -584,7 +721,7 @@ export function RemixCompleteIDE() {
             {/* Bytecode Block */}
             <div className="space-y-1">
               <span className="text-[11px] font-mono text-purple-400 font-bold block">Bytecode (Object):</span>
-              <pre className="p-3 rounded-xl bg-black/60 border border-white/[0.06] font-mono text-[10px] text-gray-300 max-h-28 overflow-y-auto break-all">
+              <pre className="p-3 rounded-xl bg-black/60 border border-white/[0.06] font-mono text-[10px] text-gray-300 max-h-24 overflow-y-auto break-all">
                 {compilationResult.bytecode}
               </pre>
             </div>
