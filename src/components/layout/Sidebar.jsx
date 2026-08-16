@@ -8,15 +8,16 @@ import {
   Lock, 
   SearchCode, 
   Server, 
-  Send,
-  Sparkles,
-  Zap,
-  Flame,
-  ShieldCheck,
-  Sliders,
-  Terminal,
-  Waves,
-  Radio
+  Send, 
+  Sparkles, 
+  Zap, 
+  Flame, 
+  ShieldCheck, 
+  Sliders, 
+  Terminal, 
+  Waves, 
+  Radio, 
+  Layers 
 } from 'lucide-react';
 import { useWeb3 } from '../../context/Web3Context';
 import { useLanguage } from '../../context/LanguageContext';
@@ -39,6 +40,13 @@ export function Sidebar({ isOpen, onClose }) {
       icon: Coins,
       badge: 'No-Code',
       badgeColor: 'bg-cyber-cyan/15 text-cyber-cyan border-cyber-cyan/30'
+    },
+    {
+      id: 'thirdweb',
+      label: t('navThirdweb'),
+      icon: Sparkles,
+      badge: 'Full-Stack',
+      badgeColor: 'bg-pink-500/15 text-pink-400 border-pink-500/30'
     },
     {
       id: 'solana-tools',

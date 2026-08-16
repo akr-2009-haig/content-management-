@@ -16,6 +16,7 @@ import {
   Terminal, 
   Waves, 
   Radio, 
+  Sparkles,
   ArrowRight 
 } from 'lucide-react';
 import { useWeb3 } from '../../context/Web3Context';
@@ -30,6 +31,7 @@ export function QuickSearchModal() {
 
   const allItems = [
     { title: 'No-Code Token Creator', titleAr: 'صانع التوكنات بدون كود (ERC20/BEP20/SPL/TRC20)', tab: 'token-creator', icon: Coins, category: 'Token Creator' },
+    { title: 'Thirdweb Full-Stack Suite', titleAr: 'منظومة Thirdweb الكاملة (NFT Drop, AA, Pay, Engine)', tab: 'thirdweb', icon: Sparkles, category: 'Thirdweb' },
     { title: 'Solana SPL Suite (Smithii)', titleAr: 'أدوات سولانا وإسقاط الصلاحيات و OpenBook Market', tab: 'solana-tools', icon: Zap, category: 'Solana' },
     { title: 'Bonding Curve Meme (Pump.fun)', titleAr: 'منصة إطلاق الميمات والمنحنى السعري', tab: 'meme-bonding', icon: Flame, category: 'Meme Launch' },
     { title: 'Smart Contract IDE & Compiler', titleAr: 'محرر ومترجم العقود الذكية (Remix Style)', tab: 'ide', icon: Code2, category: 'IDE' },

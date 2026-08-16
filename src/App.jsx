@@ -8,9 +8,10 @@ import { WalletModal } from './components/layout/WalletModal';
 import { QuickSearchModal } from './components/layout/QuickSearchModal';
 import { NotificationToast } from './components/layout/NotificationToast';
 
-// Core 15 Super-Modules
+// Core 16 Super-Modules
 import { OverviewHub } from './components/dashboard/OverviewHub';
 import { TokenCreator } from './components/token-creator/TokenCreator';
+import { ThirdwebHub } from './components/thirdweb/ThirdwebHub';
 import { SolanaSmithiiHub } from './components/solana-tools/SolanaSmithiiHub';
 import { BondingCurvePump } from './components/meme-bonding/BondingCurvePump';
 import { RemixCompleteIDE } from './components/remix-ide/RemixCompleteIDE';
@@ -36,6 +37,8 @@ export default function App() {
         return <OverviewHub />;
       case 'token-creator':
         return <TokenCreator />;
+      case 'thirdweb':
+        return <ThirdwebHub />;
       case 'solana-tools':
         return <SolanaSmithiiHub />;
       case 'meme-bonding':
