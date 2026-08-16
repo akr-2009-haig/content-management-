@@ -13,7 +13,7 @@ import { OverviewHub } from './components/dashboard/OverviewHub';
 import { TokenCreator } from './components/token-creator/TokenCreator';
 import { SolanaSmithiiHub } from './components/solana-tools/SolanaSmithiiHub';
 import { BondingCurvePump } from './components/meme-bonding/BondingCurvePump';
-import { SmartContractIDE } from './components/ide/SmartContractIDE';
+import { RemixCompleteIDE } from './components/remix-ide/RemixCompleteIDE';
 import { ContractTestRunner } from './components/foundry/ContractTestRunner';
 import { ContractLibrary } from './components/templates/ContractLibrary';
 import { LaunchpadHub } from './components/launchpad/LaunchpadHub';
@@ -41,7 +41,7 @@ export default function App() {
       case 'meme-bonding':
         return <BondingCurvePump />;
       case 'ide':
-        return <SmartContractIDE />;
+        return <RemixCompleteIDE />;
       case 'foundry':
         return <ContractTestRunner />;
       case 'templates':
