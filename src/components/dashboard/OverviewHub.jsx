@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Coins, 
   Code2, 
@@ -20,19 +20,39 @@ import {
   Terminal, 
   Waves, 
   Radio, 
-  CreditCard 
+  CreditCard,
+  BarChart3,
+  BookOpen,
+  Filter
 } from 'lucide-react';
 import { useWeb3 } from '../../context/Web3Context';
 import { useLanguage } from '../../context/LanguageContext';
 import { MOCK_LAUNCHPADS } from '../../data/mockData';
 
+// Sub-Views
+import { EcosystemAnalytics } from '../analytics/EcosystemAnalytics';
+import { Web3CheatSheet } from '../docs/Web3CheatSheet';
+
 export function OverviewHub() {
   const { setActiveTab } = useWeb3();
   const { lang, t } = useLanguage();
 
+  const [dashboardTab, setDashboardTab] = useState('modules'); // modules, analytics, docs
+  const [selectedModuleCategory, setSelectedModuleCategory] = useState('All');
+
+  const marketTickers = [
+    { symbol: 'ETH', name: 'Ethereum', price: '$2,854.20', change: '+4.8%', up: true },
+    { symbol: 'SOL', name: 'Solana', price: '$148.50', change: '+9.2%', up: true },
+    { symbol: 'BNB', name: 'BNB Chain', price: '$582.10', change: '+2.1%', up: true },
+    { symbol: 'BASE', name: 'Base L2', price: '$2,854.20', change: '+6.4%', up: true },
+    { symbol: 'ARB', name: 'Arbitrum', price: '$1.08', change: '-0.8%', up: false },
+    { symbol: 'POL', name: 'Polygon', price: '$0.48', change: '+1.5%', up: true }
+  ];
+
   const featureCards = [
     {
       id: 'token-creator',
+      category: 'Tokens',
       title: lang === 'ar' ? 'صانع التوكنات (No-Code)' : 'No-Code Token Creator',
       subtitle: lang === 'ar' ? 'إنشاء توكنات ERC20, BEP20, SPL, TRC20 مع ميزات متقدمة كالحرق والضرائب وحماية الحيتان.' : 'Instant token generator with burn, tax, reflection, blacklist, and anti-whale protection.',
       icon: Coins,
@@ -42,6 +62,7 @@ export function OverviewHub() {
     },
     {
       id: 'thirdweb',
+      category: 'Contracts',
       title: lang === 'ar' ? 'منظومة Thirdweb الكاملة' : 'Thirdweb Full-Stack Suite',
       subtitle: lang === 'ar' ? 'مراحل سك NFT Drops، المحافظ المدمجة بدون كلمات سر، الدفع بالفيزا، ومحرك المعاملات السحابي.' : 'NFT Drop claim phases, in-app social wallets (ERC-4337), credit card pay, and relayer engine.',
       icon: Sparkles,
@@ -51,6 +72,7 @@ export function OverviewHub() {
     },
     {
       id: 'solana-tools',
+      category: 'Tokens',
       title: lang === 'ar' ? 'أدوات سولانا (Smithii Suite)' : 'Solana SPL Suite',
       subtitle: lang === 'ar' ? 'إسقاط صلاحيات الصك والتجميد (Revoke Authorities)، إنشاء OpenBook Market، وحوض Raydium.' : 'Revoke authorities, create micro OpenBook Market IDs, and deploy Raydium pools.',
       icon: Zap,
@@ -60,6 +82,7 @@ export function OverviewHub() {
     },
     {
       id: 'meme-bonding',
+      category: 'Launchpads',
       title: lang === 'ar' ? 'منحنى الميمات (Pump.fun)' : 'Bonding Curve (Pump.fun)',
       subtitle: lang === 'ar' ? 'إطلاق فوري لعملات الميم بنموذج المنحنى السعري وتخرج تلقائي للسيولة على DEX عند 69k$ كاب.' : 'Instant meme coin fairlaunch with live bonding curve chart, chat, and graduation.',
       icon: Flame,
@@ -69,6 +92,7 @@ export function OverviewHub() {
     },
     {
       id: 'ide',
+      category: 'Contracts',
       title: lang === 'ar' ? 'محرر ومترجم العقود (Remix IDE)' : 'Smart Contract Cloud IDE',
       subtitle: lang === 'ar' ? 'بيئة تطوير سحابية متكاملة ومتوافقة 100% مع Remix لكتابة وتصحيح وتجميع عقود Solidity.' : 'Full web IDE to write, compile, debug, lint, test, and deploy Solidity smart contracts.',
       icon: Code2,
@@ -78,6 +102,7 @@ export function OverviewHub() {
     },
     {
       id: 'foundry',
+      category: 'Contracts',
       title: lang === 'ar' ? 'مشغل الاختبارات (Foundry)' : 'Foundry Test Suite',
       subtitle: lang === 'ar' ? 'تشغيل اختبارات الوحدة واختبارات العشوائية (Fuzzing) ومفتش فتحات الذاكرة EVM Storage Slots.' : 'Run unit & fuzz tests, profile gas consumption, and inspect physical EVM storage layout.',
       icon: Terminal,
@@ -87,6 +112,7 @@ export function OverviewHub() {
     },
     {
       id: 'templates',
+      category: 'Contracts',
       title: lang === 'ar' ? 'مكتبة المعايير (OpenZeppelin)' : 'Standard Contract Library',
       subtitle: lang === 'ar' ? 'قوالب جاهزة ومؤمنة: عملات مستقرة، NFT Drops، أحواض التخزين (Staking)، والحوكمة (DAOs).' : 'Battle-tested contracts for Stablecoins, Generative NFTs, Staking pools, and DAOs.',
       icon: Layers,
@@ -96,6 +122,7 @@ export function OverviewHub() {
     },
     {
       id: 'launchpad',
+      category: 'Launchpads',
       title: lang === 'ar' ? 'منصة الاكتتابات (PinkSale)' : 'Decentralized Launchpad',
       subtitle: lang === 'ar' ? 'إطلاق الاكتتابات العامة، جولات Fair Launch، وربط السيولة التلقائي مع Uniswap و PancakeSwap.' : 'Launch presales, fair launches, and bonding curves with auto DEX liquidity locking.',
       icon: Rocket,
@@ -105,6 +132,7 @@ export function OverviewHub() {
     },
     {
       id: 'liquidity',
+      category: 'Liquidity',
       title: lang === 'ar' ? 'قفل السيولة وخزائن Multi-Sig' : 'Liquidity Lock & Safe Multi-Sig',
       subtitle: lang === 'ar' ? 'قفل توكنات السيولة LP، شهادات رقمية موثقة، وخزائن Gnosis Safe متعددة التوقيع.' : 'Lock LP tokens, schedule token vesting, and manage multi-signature treasury vaults.',
       icon: Lock,
@@ -114,6 +142,7 @@ export function OverviewHub() {
     },
     {
       id: 'streaming',
+      category: 'Liquidity',
       title: lang === 'ar' ? 'البث المالي اللحظي (Sablier)' : 'Real-Time Token Streaming',
       subtitle: lang === 'ar' ? 'دفع الرواتب والمكافآت والمنح ثانية بثانية بدون انتظار نهاية الشهر مع سحب مستمر للأموال.' : 'Stream salaries, grants, and vesting second-by-second with continuous withdrawal.',
       icon: Waves,
@@ -123,6 +152,7 @@ export function OverviewHub() {
     },
     {
       id: 'security-audit',
+      category: 'Security',
       title: lang === 'ar' ? 'الفاحص الأمني وكاشف الهوني بوت' : 'Security Scanner & Honeypot',
       subtitle: lang === 'ar' ? 'كشف فوري لعقود الاحتيال والضرائب المخفية وتحليل الثغرات البرمجية والتحكم المركزي.' : 'Detect buy/sell taxes, honeypots, reentrancy vulnerabilities, and central privileges.',
       icon: ShieldCheck,
@@ -132,6 +162,7 @@ export function OverviewHub() {
     },
     {
       id: 'explorer',
+      category: 'Security',
       title: lang === 'ar' ? 'مستكشف العقود والتحقق (Explorer)' : 'Contract Explorer & Verifier',
       subtitle: lang === 'ar' ? 'التحقق من الكود المصدري للعقود الذكية، وتفاعل مباشر مع دوال القراءة والكتابة (Read/Write).' : 'Verify source code, inspect bytecode, and interact with Read/Write contract methods.',
       icon: SearchCode,
@@ -141,6 +172,7 @@ export function OverviewHub() {
     },
     {
       id: 'nodes',
+      category: 'Infrastructure',
       title: lang === 'ar' ? 'بنية النود ومفاتيح RPC' : 'RPC & Node Infrastructure',
       subtitle: lang === 'ar' ? 'نقاط اتصال فائقة السرعة لـ 10+ شبكات بلوكشين، إدارة مفاتيح API، ورسوم بيانية للأداء.' : 'High-throughput RPC endpoints for 10+ chains, API keys, and real-time latency analytics.',
       icon: Server,
@@ -150,6 +182,7 @@ export function OverviewHub() {
     },
     {
       id: 'webhooks',
+      category: 'Infrastructure',
       title: lang === 'ar' ? 'الويب هوكس و IPFS وحماية MEV' : 'Webhooks, IPFS & MEV Shield',
       subtitle: lang === 'ar' ? 'استماع لحظي لأحداث العقود، تخزين دائم على IPFS و Arweave، وحماية Flashbots MEV.' : 'Real-time smart contract webhooks, decentralized IPFS pinning, and private mempool relay.',
       icon: Radio,
@@ -159,6 +192,7 @@ export function OverviewHub() {
     },
     {
       id: 'batch-sender',
+      category: 'Infrastructure',
       title: lang === 'ar' ? 'التوزيع الجماعي (Disperse Airdrop)' : 'Batch Multi-Sender Tool',
       subtitle: lang === 'ar' ? 'إرسال التوكنات والعملات إلى مئات المحافظ في معاملة واحدة لتوفير حتى 75% من الغاز.' : 'Distribute tokens & native coins to hundreds of wallets in a single transaction.',
       icon: Send,
@@ -168,6 +202,7 @@ export function OverviewHub() {
     },
     {
       id: 'toolbox',
+      category: 'Infrastructure',
       title: lang === 'ar' ? 'صندوق أدوات المحافظ و Revoke' : 'Web3 Multi-Toolbox',
       subtitle: lang === 'ar' ? 'توليد العناوين المميزة (Vanity Miner)، إلغاء الصلاحيات (Revoke.cash)، وتوليد شجرة ميركل.' : 'Vanity address mining, token approval revoker, Merkle tree root generator, and batch wallet factory.',
       icon: Sliders,
@@ -177,8 +212,31 @@ export function OverviewHub() {
     }
   ];
 
+  const filteredCards = featureCards.filter(c => 
+    selectedModuleCategory === 'All' || c.category === selectedModuleCategory
+  );
+
   return (
     <div className="space-y-8 animate-fadeIn">
+      {/* Real-time Crypto Market Ticker Bar */}
+      <div className="p-2.5 rounded-2xl glass-panel border border-white/[0.08] overflow-x-auto flex items-center gap-4 scrollbar-none">
+        <span className="text-[10px] uppercase font-mono font-bold text-cyber-cyan px-2 py-1 rounded bg-cyber-cyan/10 border border-cyber-cyan/30 flex-shrink-0">
+          LIVE TICKER
+        </span>
+
+        <div className="flex items-center gap-6 text-xs font-mono whitespace-nowrap">
+          {marketTickers.map((t, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <span className="font-bold text-white">{t.symbol}</span>
+              <span className="text-gray-300">{t.price}</span>
+              <span className={`text-[11px] font-bold ${t.up ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {t.change}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Hero Banner with Futuristic Glow */}
       <div className="relative rounded-3xl glass-panel border border-white/[0.1] p-6 lg:p-10 overflow-hidden bg-gradient-to-br from-[#0c1220] via-[#090d16] to-[#120e24]">
         {/* Background ambient lighting */}
@@ -238,104 +296,163 @@ export function OverviewHub() {
         </div>
       </div>
 
-      {/* Real-time Ecosystem Metrics Bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl glass-card border border-white/[0.06] space-y-1">
-          <div className="flex items-center justify-between text-gray-400 text-xs">
-            <span>{lang === 'ar' ? 'إجمالي التوكنات المنشأة' : 'Total Tokens Created'}</span>
-            <Coins className="w-4 h-4 text-cyber-cyan" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">56,840+</div>
-          <div className="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
-            <TrendingUp className="w-3 h-3" />
-            <span>+18.2% {lang === 'ar' ? 'هذا الأسبوع' : 'this week'}</span>
-          </div>
-        </div>
+      {/* Main Hub Sub-Navigation Tabs */}
+      <div className="flex flex-wrap items-center p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-xs font-semibold max-w-xl">
+        <button
+          onClick={() => setDashboardTab('modules')}
+          className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors ${
+            dashboardTab === 'modules' ? 'bg-cyber-cyan text-black font-bold shadow-lg' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          <Layers className="w-3.5 h-3.5" />
+          <span>{lang === 'ar' ? 'الوحدات والأدوات (16 Module)' : 'All 16 Modules'}</span>
+        </button>
 
-        <div className="p-4 rounded-2xl glass-card border border-white/[0.06] space-y-1">
-          <div className="flex items-center justify-between text-gray-400 text-xs">
-            <span>{lang === 'ar' ? 'القيمة المقفلة (TVL)' : 'Total Value Locked (TVL)'}</span>
-            <Lock className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">$182.5M</div>
-          <div className="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
-            <CheckCircle2 className="w-3 h-3" />
-            <span>{lang === 'ar' ? 'مؤمن بالكامل' : '100% Secured'}</span>
-          </div>
-        </div>
+        <button
+          onClick={() => setDashboardTab('analytics')}
+          className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors ${
+            dashboardTab === 'analytics' ? 'bg-cyber-cyan text-black font-bold shadow-lg' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          <BarChart3 className="w-3.5 h-3.5" />
+          <span>{lang === 'ar' ? 'تحليلات البلوكشين (Analytics)' : 'Ecosystem Radar'}</span>
+        </button>
 
-        <div className="p-4 rounded-2xl glass-card border border-white/[0.06] space-y-1">
-          <div className="flex items-center justify-between text-gray-400 text-xs">
-            <span>{lang === 'ar' ? 'اكتتابات ناجحة (Launchpads)' : 'Funded Presales'}</span>
-            <Rocket className="w-4 h-4 text-pink-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">2,480+</div>
-          <div className="text-[11px] text-cyber-cyan flex items-center gap-1 font-semibold">
-            <Activity className="w-3 h-3" />
-            <span>22 {lang === 'ar' ? 'مباشر الآن' : 'Live Presales'}</span>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl glass-card border border-white/[0.06] space-y-1">
-          <div className="flex items-center justify-between text-gray-400 text-xs">
-            <span>{lang === 'ar' ? 'طلبات RPC السحابية' : 'Daily RPC Requests'}</span>
-            <Server className="w-4 h-4 text-teal-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">32.8M/d</div>
-          <div className="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
-            <span>99.99% Uptime</span>
-          </div>
-        </div>
+        <button
+          onClick={() => setDashboardTab('docs')}
+          className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors ${
+            dashboardTab === 'docs' ? 'bg-cyber-cyan text-black font-bold shadow-lg' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>{lang === 'ar' ? 'دليل ومراجع المطورين' : 'Cheat Sheet'}</span>
+        </button>
       </div>
 
-      {/* The 16 Super-Modules Grid */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-white">
-              {lang === 'ar' ? 'جميع وحدات وأدوات المنظومة الشاملة' : 'All Integrated Super-Modules'}
-            </h2>
-            <p className="text-xs text-gray-400">
-              {lang === 'ar' ? '16 وحدة احترافية تغطي كل خطوة في دورة حياة مشاريع الويب 3' : '16 professional modules covering every step of the Web3 lifecycle'}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {featureCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div
-                key={card.id}
-                onClick={() => setActiveTab(card.id)}
-                className="group relative p-5 rounded-2xl glass-card border border-white/[0.08] hover:border-cyber-cyan/40 cursor-pointer flex flex-col justify-between space-y-4 transition-all duration-300 hover:-translate-y-1"
+      {/* TAB 1: MODULES GRID */}
+      {dashboardTab === 'modules' && (
+        <div className="space-y-6">
+          {/* Category Filter Pills */}
+          <div className="flex flex-wrap items-center gap-2">
+            {['All', 'Tokens', 'Contracts', 'Launchpads', 'Liquidity', 'Security', 'Infrastructure'].map(cat => (
+              <button
+                key={cat}
+                onClick={() => setSelectedModuleCategory(cat)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  selectedModuleCategory === cat
+                    ? 'bg-cyber-cyan/20 border border-cyber-cyan/40 text-cyber-cyan font-bold shadow-md'
+                    : 'bg-white/[0.03] border border-white/[0.06] text-gray-400 hover:text-white'
+                }`}
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className={`p-2.5 rounded-xl bg-gradient-to-br ${card.color} border`}>
-                      <Icon className="w-5 h-5" />
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {filteredCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.id}
+                  onClick={() => setActiveTab(card.id)}
+                  className="group relative p-5 rounded-2xl glass-card border border-white/[0.08] hover:border-cyber-cyan/40 cursor-pointer flex flex-col justify-between space-y-4 transition-all duration-300 hover:-translate-y-1"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className={`p-2.5 rounded-xl bg-gradient-to-br ${card.color} border`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-gray-300 font-semibold">
+                        {card.badge}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-gray-300 font-semibold">
-                      {card.badge}
-                    </span>
+
+                    <h3 className="font-bold text-sm text-white group-hover:text-cyber-cyan transition-colors">
+                      {card.title}
+                    </h3>
+
+                    <p className="text-xs text-gray-400 leading-relaxed line-clamp-3">
+                      {card.subtitle}
+                    </p>
                   </div>
 
-                  <h3 className="font-bold text-sm text-white group-hover:text-cyber-cyan transition-colors">
-                    {card.title}
-                  </h3>
-
-                  <p className="text-xs text-gray-400 leading-relaxed line-clamp-3">
-                    {card.subtitle}
-                  </p>
+                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs font-bold text-cyber-cyan">
+                    <span>{card.actionText}</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </div>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-                <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs font-bold text-cyber-cyan">
-                  <span>{card.actionText}</span>
-                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+      {/* TAB 2: ANALYTICS RADAR */}
+      {dashboardTab === 'analytics' && <EcosystemAnalytics />}
+
+      {/* TAB 3: DEVELOPER CHEAT SHEET */}
+      {dashboardTab === 'docs' && <Web3CheatSheet />}
+
+      {/* Featured Launchpads Preview */}
+      <div className="space-y-4 pt-4 border-t border-white/[0.06]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Rocket className="w-5 h-5 text-pink-400" />
+            <h2 className="text-lg font-bold text-white">
+              {lang === 'ar' ? 'أحدث الاكتتابات المباشرة (Featured Presales)' : 'Featured Live Launchpads'}
+            </h2>
+          </div>
+          <button
+            onClick={() => setActiveTab('launchpad')}
+            className="text-xs font-semibold text-cyber-cyan hover:underline"
+          >
+            {lang === 'ar' ? 'عرض جميع الاكتتابات ←' : 'View all launchpads →'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {MOCK_LAUNCHPADS.slice(0, 3).map((lp) => (
+            <div
+              key={lp.id}
+              onClick={() => setActiveTab('launchpad')}
+              className="p-4 rounded-2xl glass-card border border-white/[0.08] hover:border-pink-500/40 cursor-pointer space-y-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <img src={lp.logo} alt={lp.name} className="w-10 h-10 rounded-xl object-cover border border-white/[0.1]" />
+                  <div>
+                    <div className="font-bold text-sm text-white">{lp.name}</div>
+                    <div className="text-[11px] text-gray-400 font-mono">{lp.symbol} • {lp.chain.toUpperCase()}</div>
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">
+                  {lp.status}
+                </span>
+              </div>
+
+              <p className="text-xs text-gray-400 line-clamp-2">{lp.description}</p>
+
+              {/* Progress Bar */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-gray-400">{lang === 'ar' ? 'التقدم:' : 'Progress:'}</span>
+                  <span className="text-cyber-cyan font-bold">{lp.raised} / {lp.hardCap} {lp.currency} ({lp.progress}%)</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
+                  <div 
+                    className="h-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-cyber-cyan transition-all duration-500"
+                    style={{ width: `${lp.progress}%` }}
+                  />
                 </div>
               </div>
-            );
-          })}
+
+              <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
+                <span className="text-gray-400">{lp.contributors} {lang === 'ar' ? 'مشارك' : 'Contributors'}</span>
+                <span className="text-pink-400 font-semibold">{lp.tokenPrice}</span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
