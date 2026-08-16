@@ -1,5 +1,23 @@
 import React, { useState } from 'react';
-import { Search, X, Coins, Code2, Rocket, Lock, SearchCode, Server, Send, ArrowRight } from 'lucide-react';
+import { 
+  Search, 
+  X, 
+  Coins, 
+  Code2, 
+  Rocket, 
+  Lock, 
+  SearchCode, 
+  Server, 
+  Send, 
+  Zap, 
+  Flame, 
+  ShieldCheck, 
+  Sliders, 
+  Terminal, 
+  Waves, 
+  Radio, 
+  ArrowRight 
+} from 'lucide-react';
 import { useWeb3 } from '../../context/Web3Context';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -11,14 +29,21 @@ export function QuickSearchModal() {
   if (!isSearchModalOpen) return null;
 
   const allItems = [
-    { title: 'No-Code Token Creator', titleAr: 'صانع التوكنات بدون كود (ERC20/BEP20/SPL/TRC20)', tab: 'token-creator', icon: Coins, category: 'Creator' },
-    { title: 'Smart Contract IDE & Compiler', titleAr: 'محرر ومترجم العقود الذكية (Remix Style)', tab: 'ide', icon: Code2, category: 'Development' },
-    { title: 'OpenZeppelin Contract Library', titleAr: 'مكتبة العقود والمعايير الجاهزة', tab: 'templates', icon: Code2, category: 'Templates' },
+    { title: 'No-Code Token Creator', titleAr: 'صانع التوكنات بدون كود (ERC20/BEP20/SPL/TRC20)', tab: 'token-creator', icon: Coins, category: 'Token Creator' },
+    { title: 'Solana SPL Suite (Smithii)', titleAr: 'أدوات سولانا وإسقاط الصلاحيات و OpenBook Market', tab: 'solana-tools', icon: Zap, category: 'Solana' },
+    { title: 'Bonding Curve Meme (Pump.fun)', titleAr: 'منصة إطلاق الميمات والمنحنى السعري', tab: 'meme-bonding', icon: Flame, category: 'Meme Launch' },
+    { title: 'Smart Contract IDE & Compiler', titleAr: 'محرر ومترجم العقود الذكية (Remix Style)', tab: 'ide', icon: Code2, category: 'IDE' },
+    { title: 'Foundry & Hardhat Test Suite', titleAr: 'مشغل اختبارات العقود وتخطيط الذاكرة (Foundry)', tab: 'foundry', icon: Terminal, category: 'Testing' },
+    { title: 'OpenZeppelin Contract Library', titleAr: 'مكتبة العقود والمعايير الجاهزة والمؤمنة', tab: 'templates', icon: Code2, category: 'Templates' },
     { title: 'Decentralized Launchpad & Presale', titleAr: 'منصة الاكتتابات والإطلاق (PinkSale/Pump.fun)', tab: 'launchpad', icon: Rocket, category: 'Launchpad' },
-    { title: 'Liquidity Lock & Multi-Sig Vaults', titleAr: 'قفل السيولة وخزائن Gnosis Safe متعددة التوقيع', tab: 'liquidity', icon: Lock, category: 'Security' },
+    { title: 'Liquidity Lock & Multi-Sig Vaults', titleAr: 'قفل السيولة وخزائن Gnosis Safe متعددة التوقيع', tab: 'liquidity', icon: Lock, category: 'Liquidity' },
+    { title: 'Real-Time Token Streaming (Sablier)', titleAr: 'البث والتدفق المالي اللحظي للرواتب والمنح', tab: 'streaming', icon: Waves, category: 'DeFi' },
+    { title: 'Security Scanner & Honeypot Detector', titleAr: 'الفاحص الأمني وتدقيق العقود وكاشف الهوني بوت', tab: 'security-audit', icon: ShieldCheck, category: 'Security' },
     { title: 'Contract Explorer & Verification', titleAr: 'مستكشف البلوكشين وأداة التحقق من العقود', tab: 'explorer', icon: SearchCode, category: 'Explorer' },
     { title: 'RPC Endpoints & Node Infrastructure', titleAr: 'بنية النود والـ RPC ومفاتيح API (Infura/Alchemy)', tab: 'nodes', icon: Server, category: 'Infrastructure' },
-    { title: 'Batch Disperse / Multi-Sender', titleAr: 'أداة التوزيع والإرسال الجماعي (Disperse Airdrop)', tab: 'batch-sender', icon: Send, category: 'Tools' }
+    { title: 'Webhooks, IPFS & Flashbots MEV', titleAr: 'أحداث الويب هوكس وتخزين IPFS وحماية MEV', tab: 'webhooks', icon: Radio, category: 'Infrastructure' },
+    { title: 'Batch Disperse / Multi-Sender', titleAr: 'أداة التوزيع والإرسال الجماعي (Disperse Airdrop)', tab: 'batch-sender', icon: Send, category: 'Tools' },
+    { title: 'Web3 Multi-Toolbox (Vanity/Revoke)', titleAr: 'صندوق أدوات المحافظ وتوليد العناوين وإلغاء الصلاحيات', tab: 'toolbox', icon: Sliders, category: 'Tools' }
   ];
 
   const filtered = allItems.filter(item => {
@@ -42,7 +67,7 @@ export function QuickSearchModal() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={lang === 'ar' ? 'اكتب اسم الأداة، المعيار، أو الوحدة...' : 'Type tool name, standard, or module...'}
+            placeholder={lang === 'ar' ? 'ابحث عن أي أداة، معيار، أو شبكة...' : 'Search any tool, standard, or network...'}
             className="flex-1 bg-transparent border-none outline-none text-sm text-white placeholder-gray-500 font-sans"
             autoFocus
           />
@@ -55,7 +80,7 @@ export function QuickSearchModal() {
         </div>
 
         {/* Results List */}
-        <div className="space-y-1 max-h-80 overflow-y-auto">
+        <div className="space-y-1 max-h-96 overflow-y-auto">
           {filtered.length > 0 ? (
             filtered.map((item, idx) => {
               const Icon = item.icon;

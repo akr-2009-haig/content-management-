@@ -14,16 +14,23 @@ const translations = {
     switchNetwork: 'تبديل الشبكة',
     quickSearch: 'بحث سريع (Ctrl + K)',
     
-    // Nav Items
+    // Core Modules Navigation
     navDashboard: 'الرئيسية والمؤشرات',
     navTokenCreator: 'صانع التوكنات (No-Code)',
+    navSolanaTools: 'أدوات سولانا (Smithii)',
+    navMemeBonding: 'منحنى الميمات (Pump.fun)',
     navIde: 'محرر ومترجم العقود (IDE)',
+    navFoundry: 'مشغل الاختبارات (Foundry)',
     navTemplates: 'مكتبة العقود الجاهزة',
     navLaunchpad: 'منصة الإطلاق والاكتتاب',
     navLiquidity: 'قفل السيولة والحصص',
+    navStreaming: 'البث المالي (Sablier)',
+    navSecurityAudit: 'الفاحص الأمني والهوني بوت',
     navExplorer: 'مستكشف العقود والتحقق',
     navNodes: 'بنية النود والـ RPC',
+    navWebhooks: 'الويب هوكس و IPFS و MEV',
     navBatchSender: 'التوزيع الجماعي (Airdrop)',
+    navToolbox: 'صندوق أدوات المحافظ',
 
     // Actions
     deployContract: 'نشر العقد الذكي',
@@ -58,16 +65,23 @@ const translations = {
     switchNetwork: 'Switch Network',
     quickSearch: 'Quick Search (Ctrl + K)',
 
-    // Nav Items
+    // Core Modules Navigation
     navDashboard: 'Dashboard & Hub',
     navTokenCreator: 'No-Code Token Creator',
+    navSolanaTools: 'Solana SPL Suite (Smithii)',
+    navMemeBonding: 'Bonding Curve (Pump.fun)',
     navIde: 'Smart Contract IDE',
+    navFoundry: 'Foundry Test Suite',
     navTemplates: 'Standard Contract Library',
     navLaunchpad: 'Launchpad & Presales',
     navLiquidity: 'Liquidity Lock & Multi-Sig',
+    navStreaming: 'Token Streaming (Sablier)',
+    navSecurityAudit: 'Security Scanner & Honeypot',
     navExplorer: 'Contract Explorer & Verify',
     navNodes: 'RPC & Node Infrastructure',
+    navWebhooks: 'Webhooks, IPFS & MEV Shield',
     navBatchSender: 'Batch Airdrop Tool',
+    navToolbox: 'Web3 Multi-Toolbox',
 
     // Actions
     deployContract: 'Deploy Contract',

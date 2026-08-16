@@ -8,16 +8,23 @@ import { WalletModal } from './components/layout/WalletModal';
 import { QuickSearchModal } from './components/layout/QuickSearchModal';
 import { NotificationToast } from './components/layout/NotificationToast';
 
-// Super-Modules
+// Core 15 Super-Modules
 import { OverviewHub } from './components/dashboard/OverviewHub';
 import { TokenCreator } from './components/token-creator/TokenCreator';
+import { SolanaSmithiiHub } from './components/solana-tools/SolanaSmithiiHub';
+import { BondingCurvePump } from './components/meme-bonding/BondingCurvePump';
 import { SmartContractIDE } from './components/ide/SmartContractIDE';
+import { ContractTestRunner } from './components/foundry/ContractTestRunner';
 import { ContractLibrary } from './components/templates/ContractLibrary';
 import { LaunchpadHub } from './components/launchpad/LaunchpadHub';
 import { LiquidityLocker } from './components/liquidity/LiquidityLocker';
+import { TokenStreamer } from './components/streaming/TokenStreamer';
+import { ContractAuditor } from './components/security-audit/ContractAuditor';
 import { ContractExplorer } from './components/explorer/ContractExplorer';
 import { NodeInfrastructure } from './components/nodes/NodeInfrastructure';
+import { WebhooksIpfsHub } from './components/webhooks/WebhooksIpfsHub';
 import { BatchSender } from './components/tools/BatchSender';
+import { Web3Toolbox } from './components/wallet-tools/Web3Toolbox';
 
 export default function App() {
   const { activeTab } = useWeb3();
@@ -29,20 +36,34 @@ export default function App() {
         return <OverviewHub />;
       case 'token-creator':
         return <TokenCreator />;
+      case 'solana-tools':
+        return <SolanaSmithiiHub />;
+      case 'meme-bonding':
+        return <BondingCurvePump />;
       case 'ide':
         return <SmartContractIDE />;
+      case 'foundry':
+        return <ContractTestRunner />;
       case 'templates':
         return <ContractLibrary />;
       case 'launchpad':
         return <LaunchpadHub />;
       case 'liquidity':
         return <LiquidityLocker />;
+      case 'streaming':
+        return <TokenStreamer />;
+      case 'security-audit':
+        return <ContractAuditor />;
       case 'explorer':
         return <ContractExplorer />;
       case 'nodes':
         return <NodeInfrastructure />;
+      case 'webhooks':
+        return <WebhooksIpfsHub />;
       case 'batch-sender':
         return <BatchSender />;
+      case 'toolbox':
+        return <Web3Toolbox />;
       default:
         return <OverviewHub />;
     }
