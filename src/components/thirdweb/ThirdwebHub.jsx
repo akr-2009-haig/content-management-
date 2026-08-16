@@ -9,7 +9,10 @@ import {
   Zap, 
   CheckCircle2, 
   ShieldCheck, 
-  Globe 
+  Globe,
+  Package,
+  Terminal,
+  UserCheck
 } from 'lucide-react';
 import { useWeb3 } from '../../context/Web3Context';
 import { useLanguage } from '../../context/LanguageContext';
@@ -18,6 +21,9 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ContractsExploreTab } from './tabs/ContractsExploreTab';
 import { AccountAbstractionTab } from './tabs/AccountAbstractionTab';
 import { ThirdwebPayTab } from './tabs/ThirdwebPayTab';
+import { PacksLootboxTab } from './tabs/PacksLootboxTab';
+import { PermissionsRbacTab } from './tabs/PermissionsRbacTab';
+import { ThirdwebCliTab } from './tabs/ThirdwebCliTab';
 import { EngineBackendTab } from './tabs/EngineBackendTab';
 import { InsightIndexerTab } from './tabs/InsightIndexerTab';
 
@@ -25,14 +31,17 @@ export function ThirdwebHub() {
   const { currentNetwork } = useWeb3();
   const { lang, t } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState('contracts'); // contracts, aa, pay, engine, insight
+  const [activeTab, setActiveTab] = useState('contracts'); // contracts, aa, pay, packs, rbac, cli, engine, insight
 
   const subTabs = [
-    { id: 'contracts', label: lang === 'ar' ? 'سوق العقود (Contracts Explore)' : 'Contracts Explore', icon: Layers },
-    { id: 'aa', label: lang === 'ar' ? 'المحافظ والتجريد الحسابي (ERC-4337)' : 'In-App Wallets & AA', icon: Key },
-    { id: 'pay', label: lang === 'ar' ? 'الدفع بالبطاقات والتجسير (Pay)' : 'Thirdweb Pay', icon: CreditCard },
+    { id: 'contracts', label: lang === 'ar' ? 'سوق العقود (Explore)' : 'Contracts Explore', icon: Layers },
+    { id: 'aa', label: lang === 'ar' ? 'المحافظ المدمجة (AA 4337)' : 'In-App Wallets & AA', icon: Key },
+    { id: 'pay', label: lang === 'ar' ? 'بوابة الدفع (Pay)' : 'Thirdweb Pay', icon: CreditCard },
+    { id: 'packs', label: lang === 'ar' ? 'صناديق الحظ (Packs)' : 'Lootboxes & Packs', icon: Package },
+    { id: 'rbac', label: lang === 'ar' ? 'الصلاحيات (Permissions)' : 'Contract RBAC', icon: UserCheck },
+    { id: 'cli', label: lang === 'ar' ? 'أوامر الـ CLI' : 'Thirdweb CLI', icon: Terminal },
     { id: 'engine', label: lang === 'ar' ? 'محرك السيرفر (Engine)' : 'Engine Relayer', icon: Server },
-    { id: 'insight', label: lang === 'ar' ? 'فهرسة البيانات (GraphQL Insight)' : 'GraphQL Indexer', icon: Database }
+    { id: 'insight', label: lang === 'ar' ? 'فهرسة البيانات (GraphQL)' : 'GraphQL Indexer', icon: Database }
   ];
 
   return (
@@ -45,10 +54,10 @@ export function ThirdwebHub() {
             <span>{lang === 'ar' ? 'منظومة التطوير المتكاملة (Thirdweb Full-Stack Web3 Suite)' : 'Thirdweb Full-Stack Web3 Development Platform'}</span>
           </div>
           <h1 className="text-2xl lg:text-3xl font-black text-white">
-            {lang === 'ar' ? 'منصة Thirdweb المتكاملة للعقود والمحافظ والمدفوعات' : 'Thirdweb Web3 Ecosystem'}
+            {lang === 'ar' ? 'منصة Thirdweb المتكاملة للعقود والمحافظ والمدفوعات' : 'Thirdweb Full-Stack Suite'}
           </h1>
           <p className="text-xs text-gray-400">
-            {lang === 'ar' ? 'نشر العقود الذكية الجاهزة، تسجيل الدخول بالمحافظ المدمجة بدون كلمات سر، الدفع بالفيزا والماستركارد، ومحرك المعاملات السحابي.' : 'Deploy modular contracts, onboard users with in-app social wallets, accept credit card payments, and manage backend relayer engines.'}
+            {lang === 'ar' ? 'نشر العقود الذكية الجاهزة، تسجيل الدخول بالمحافظ المدمجة بدون كلمات سر، الدفع بالفيزا والماستركارد، ومحرك المعاملات السحابي.' : 'Deploy modular contracts, onboard users with in-app social wallets, accept credit card payments, open randomized lootbox packs, and manage backend relayer engines.'}
           </p>
         </div>
 
@@ -61,7 +70,7 @@ export function ThirdwebHub() {
               <button
                 key={tb.id}
                 onClick={() => setActiveTab(tb.id)}
-                className={`px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-all ${
+                className={`px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all text-xs ${
                   isActive
                     ? 'bg-gradient-to-r from-cyber-purple to-pink-500 text-white font-bold shadow-lg shadow-purple-950/40'
                     : 'text-gray-400 hover:text-white hover:bg-white/[0.04]'
@@ -80,6 +89,9 @@ export function ThirdwebHub() {
         {activeTab === 'contracts' && <ContractsExploreTab />}
         {activeTab === 'aa' && <AccountAbstractionTab />}
         {activeTab === 'pay' && <ThirdwebPayTab />}
+        {activeTab === 'packs' && <PacksLootboxTab />}
+        {activeTab === 'rbac' && <PermissionsRbacTab />}
+        {activeTab === 'cli' && <ThirdwebCliTab />}
         {activeTab === 'engine' && <EngineBackendTab />}
         {activeTab === 'insight' && <InsightIndexerTab />}
       </div>

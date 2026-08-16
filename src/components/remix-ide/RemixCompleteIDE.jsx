@@ -21,8 +21,9 @@ import {
   Info,
   GitBranch,
   Binary,
-  Maximize2,
-  Minimize2,
+  GraduationCap,
+  BookOpen,
+  CheckCircle2,
   Share2
 } from 'lucide-react';
 import { useWeb3 } from '../../context/Web3Context';
@@ -41,6 +42,10 @@ import { SettingsPanel } from './panels/SettingsPanel';
 import { GitIntegrationPanel } from './panels/GitIntegrationPanel';
 import { CircomZKPanel } from './panels/CircomZKPanel';
 import { EtherscanVerificationPanel } from './panels/EtherscanVerificationPanel';
+import { SolhintLinterPanel } from './panels/SolhintLinterPanel';
+import { DocGenPanel } from './panels/DocGenPanel';
+import { LearnEthPanel } from './panels/LearnEthPanel';
+import { VyperCompilerPanel } from './panels/VyperCompilerPanel';
 import { ContractFlattenerModal } from './panels/ContractFlattenerModal';
 import { AICopilotBar } from './panels/AICopilotBar';
 import { TerminalConsole } from './TerminalConsole';
@@ -50,7 +55,7 @@ export function RemixCompleteIDE() {
   const { lang, t } = useLanguage();
 
   // Active Side Tab in Remix Icon Bar
-  const [activeSideTab, setActiveSideTab] = useState('files'); // files, compiler, deploy, debug, analysis, tests, git, circom, etherscan, plugins, settings
+  const [activeSideTab, setActiveSideTab] = useState('files'); // files, compiler, vyper, deploy, debug, analysis, solhint, docgen, tests, learneth, git, circom, etherscan, plugins, settings
   const [isSidePanelOpen, setIsSidePanelOpen] = useState(true);
 
   // Workspaces & Files State
@@ -131,7 +136,7 @@ export function RemixCompleteIDE() {
 
   // Terminal Logs State
   const [terminalLogs, setTerminalLogs] = useState([
-    `[System] Welcome to Aether Remix IDE Suite v0.42.0 (All Plugins Enabled)`,
+    `[System] Welcome to Aether Remix IDE Suite v0.42.0 (All 15 Official Plugins Enabled)`,
     `[remix-solidity] Loaded Solc wasm v0.8.24+commit.e11b9ed9 in WebWorker`,
     {
       isTx: true,
@@ -321,14 +326,18 @@ export function RemixCompleteIDE() {
         <div className="flex-1 flex overflow-hidden">
           {/* Left Vertical Icon Bar (Remix Side Bar) */}
           <div className="w-12 bg-[#040609] border-e border-white/[0.08] p-1.5 flex flex-col justify-between items-center z-10 flex-shrink-0">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {[
                 { id: 'files', icon: Folder, label: 'File Explorer' },
                 { id: 'compiler', icon: Code2, label: 'Solidity Compiler' },
+                { id: 'vyper', icon: FileCode, label: 'Vyper Compiler' },
                 { id: 'deploy', icon: Zap, label: 'Deploy & Run' },
                 { id: 'debug', icon: Bug, label: 'Debugger' },
                 { id: 'analysis', icon: ShieldCheck, label: 'Static Analysis' },
+                { id: 'solhint', icon: CheckCircle2, label: 'Solhint Linter' },
+                { id: 'docgen', icon: BookOpen, label: 'NatSpec Doc-Gen' },
                 { id: 'tests', icon: Terminal, label: 'Solidity Tests' },
+                { id: 'learneth', icon: GraduationCap, label: 'LearnEth Tutorials' },
                 { id: 'git', icon: GitBranch, label: 'Git Version Control' },
                 { id: 'circom', icon: Binary, label: 'Circom ZK Compiler' },
                 { id: 'etherscan', icon: ShieldCheck, label: 'Etherscan Verifier' },
@@ -437,6 +446,14 @@ export function RemixCompleteIDE() {
                 />
               )}
 
+              {activeSideTab === 'vyper' && (
+                <VyperCompilerPanel
+                  onCompileVyper={() => {
+                    addNotification({ title: 'Vyper Compiled', message: 'Vyper bytecode compiled successfully.', type: 'success' });
+                  }}
+                />
+              )}
+
               {activeSideTab === 'deploy' && (
                 <DeployRunPanel
                   environment={environment}
@@ -488,6 +505,22 @@ export function RemixCompleteIDE() {
                 />
               )}
 
+              {activeSideTab === 'solhint' && (
+                <SolhintLinterPanel
+                  activeFileName={activeFile.name}
+                  onAutoFixRule={(r) => {
+                    addNotification({ title: 'Solhint Auto-Fixed', message: `Auto-fixed ${r} rule layout.`, type: 'success' });
+                  }}
+                />
+              )}
+
+              {activeSideTab === 'docgen' && (
+                <DocGenPanel
+                  activeFileName={activeFile.name}
+                  activeContractCode={activeFile.code}
+                />
+              )}
+
               {activeSideTab === 'tests' && (
                 <SolidityTestsPanel
                   onRunTests={() => {
@@ -507,6 +540,14 @@ export function RemixCompleteIDE() {
                     };
                     setFiles([...files, testFile]);
                     setActiveFileIndex(files.length);
+                  }}
+                />
+              )}
+
+              {activeSideTab === 'learneth' && (
+                <LearnEthPanel
+                  onOpenSampleCode={() => {
+                    addNotification({ title: 'Sample Loaded', message: 'Loaded lesson code into workspace.', type: 'info' });
                   }}
                 />
               )}
@@ -704,7 +745,6 @@ export function RemixCompleteIDE() {
                   <span className="text-cyber-cyan font-bold">28,400</span>
                 </div>
                 <div className="p-2 rounded bg-black/40 border border-white/[0.04]">
-                  <span className="text-gray-500 block">approve():</span>
                   <span className="text-purple-300 font-bold">44,100</span>
                 </div>
               </div>
